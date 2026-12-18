@@ -72,8 +72,7 @@ class WordWidgetProvider : AppWidgetProvider() {
         private fun vis(on: Boolean): Int = if (on) View.VISIBLE else View.GONE
 
         private fun render(context: Context, manager: AppWidgetManager, id: Int) {
-            val style = Prefs.widgetStyle(context)
-            val pal = if (style == 3) Themes.all[1] else Themes.current(context)
+            val pal = Themes.current(context)
             val font = Prefs.widgetFont(context)
             val mode = Prefs.widgetMode(context)
 
@@ -91,8 +90,8 @@ class WordWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_word)
             val density = context.resources.displayMetrics.density
             val compact = hDp < 180
-            val left = if (style == 0) 48 else if (style == 1) 26 else 16
-            val top = if (style >= 2) 20 else if (compact) 8 else 12
+            val left = 48
+            val top = if (compact) 8 else 12
             views.setViewPadding(R.id.content, (left * density).toInt(), (top * density).toInt(), (16 * density).toInt(), (4 * density).toInt())
             val cal = java.util.Calendar.getInstance()
             val months = listOf("студзеня", "лютага", "сакавіка", "красавіка", "мая", "чэрвеня", "ліпеня", "жніўня", "верасня", "кастрычніка", "лістапада", "снежня")
@@ -102,7 +101,7 @@ class WordWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.rule, "setBackgroundColor", (pal.sub and 0x00FFFFFF) or 0x33000000)
             views.setTextColor(R.id.widgetHeading, pal.sub)
             views.setTextViewText(R.id.widgetHeading, if (mode == 0) "СЛОВА ДНЯ" else "ПРЫМАЎКА ДНЯ")
-            views.setImageViewBitmap(R.id.bg, WidgetBackground.create(context, wDp, hDp, pal, style))
+            views.setImageViewBitmap(R.id.bg, WidgetBackground.create(context, wDp, hDp, pal))
 
             views.setTextViewTextSize(R.id.translation, android.util.TypedValue.COMPLEX_UNIT_SP, (if (compact) 12f else 14f) + (font - 1) * 2f)
             views.setInt(R.id.translation, "setMaxLines", if (tall) 6 else if (compact) 3 else 4)

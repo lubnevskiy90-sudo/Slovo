@@ -28,8 +28,6 @@ object Prefs {
         return added
     }
 
-    fun widgetStyle(c: Context): Int = sp(c).getInt("widget_style", 0).coerceIn(0, 3)
-    fun setWidgetStyle(c: Context, style: Int) { sp(c).edit().putInt("widget_style", style).apply() }
     fun widgetFont(c: Context): Int = sp(c).getInt("widget_font", 1).coerceIn(0, 2)
     fun setWidgetFont(c: Context, size: Int) { sp(c).edit().putInt("widget_font", size).apply() }
     fun scenery(c: Context): Boolean = sp(c).getBoolean("scenery", true)

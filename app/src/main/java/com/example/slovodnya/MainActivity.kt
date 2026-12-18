@@ -279,19 +279,6 @@ class MainActivity : Activity() {
     // ---------------- Настройки ----------------
     private fun addSettings(root: LinearLayout, pal: Palette) {
         addThemes(root, pal)
-        root.addView(label("СТЫЛЬ ВІДЖЭТА", 12f, pal.sub, bold = true), params(24))
-        val styles = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
-        listOf("Вышыванка", "Сучаснасць", "Спадчына", "Начная спадчына").forEachIndexed { i, name ->
-            styles.addView(RadioButton(this).apply {
-                id = 2000 + i; text = name; setTextColor(pal.text)
-                buttonTintList = ColorStateList.valueOf(pal.main)
-            })
-        }
-        styles.check(2000 + Prefs.widgetStyle(this))
-        styles.setOnCheckedChangeListener { _, id ->
-            Prefs.setWidgetStyle(this, id - 2000); WordWidgetProvider.updateAll(this)
-        }
-        root.addView(styles, params(4))
         root.addView(label("ПАМЕР ШРЫФТУ ВІДЖЭТА", 12f, pal.sub, bold = true), params(12))
         val fonts = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         listOf("Малы", "Звычайны", "Вялікі").forEachIndexed { i, name ->
@@ -325,7 +312,7 @@ class MainActivity : Activity() {
     private fun addAdultToggle(root: LinearLayout, pal: Palette) {
         root.addView(label("ПРЫМАЎКІ", 12f, pal.sub, bold = true), params(28))
         val cb = CheckBox(this).apply {
-            text = "Паказваць падборку з 67 прымавак (18+)"
+            text = "Паказваць прымаўкі 18+"
             setTextColor(pal.text)
             buttonTintList = ColorStateList.valueOf(pal.main)
             isChecked = Prefs.showAdult(this@MainActivity)
@@ -337,7 +324,7 @@ class MainActivity : Activity() {
         root.addView(cb, params(6))
         root.addView(
             label(
-                "Грубая лексіка будзе бачная на віджэце. Адключыце, калі не хочаце яе паказваць.",
+                "Грубая лексіка можа з’яўляцца ў праграме і на віджэце. Адключыце, калі не хочаце яе паказваць.",
                 13f, pal.sub
             ),
             params(4)
