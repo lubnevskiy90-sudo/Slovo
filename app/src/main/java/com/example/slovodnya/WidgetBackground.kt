@@ -19,8 +19,10 @@ object WidgetBackground {
         if (style == 0) {
             p.color = pal.main; c.drawRect(0f, 0f, 32f, height, p)
             p.color = pal.onMain
-            var y = (height % 28f) / 2f + 14f
-            while (y < height + 14f) {
+            val count = ((height - 44f) / 30f).toInt().coerceAtLeast(0) + 1
+            val first = (height - (count - 1) * 30f) / 2f
+            for (i in 0 until count) {
+                val y = first + i * 30f
                 val diamond = Path().apply {
                     fillType = Path.FillType.EVEN_ODD
                     moveTo(16f,y-11f); lineTo(27f,y); lineTo(16f,y+11f); lineTo(5f,y); close()
@@ -28,8 +30,7 @@ object WidgetBackground {
                 }
                 c.drawPath(diamond,p)
                 c.drawRect(13f,y-3f,19f,y+3f,p)
-                c.drawRect(14f,y+13f,18f,y+15f,p)
-                y += 28f
+                if (i < count - 1) c.drawRect(14f,y+14f,18f,y+16f,p)
             }
         } else if (style == 1) {
             p.color = pal.main; c.drawRoundRect(10f,16f,14f,height-16f,2f,2f,p)

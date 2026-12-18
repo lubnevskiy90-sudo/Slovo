@@ -90,18 +90,25 @@ class WordWidgetProvider : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_word)
             val density = context.resources.displayMetrics.density
-            val left = if (style == 0) 44 else if (style == 1) 24 else 14
-            views.setViewPadding(R.id.content, (left * density).toInt(), (12 * density).toInt(), (14 * density).toInt(), (44 * density).toInt())
-            views.setViewPadding(R.id.modeBtn, (left * density).toInt(), 0, (8 * density).toInt(), (5 * density).toInt())
+            val compact = hDp < 180
+            val left = if (style == 0) 48 else if (style == 1) 26 else 16
+            val top = if (style >= 2) 20 else if (compact) 8 else 12
+            views.setViewPadding(R.id.content, (left * density).toInt(), (top * density).toInt(), (16 * density).toInt(), (4 * density).toInt())
+            val cal = java.util.Calendar.getInstance()
+            val months = listOf("студзеня", "лютага", "сакавіка", "красавіка", "мая", "чэрвеня", "ліпеня", "жніўня", "верасня", "кастрычніка", "лістапада", "снежня")
+            views.setTextViewText(R.id.widgetDate, "${cal.get(java.util.Calendar.DAY_OF_MONTH)} ${months[cal.get(java.util.Calendar.MONTH)]}")
+            views.setTextColor(R.id.widgetDate, pal.sub)
+            views.setViewVisibility(R.id.widgetDate, vis(wDp >= 260))
+            views.setInt(R.id.rule, "setBackgroundColor", (pal.sub and 0x00FFFFFF) or 0x33000000)
             views.setTextColor(R.id.widgetHeading, pal.sub)
             views.setTextViewText(R.id.widgetHeading, if (mode == 0) "СЛОВА ДНЯ" else "ПРЫМАЎКА ДНЯ")
             views.setImageViewBitmap(R.id.bg, WidgetBackground.create(context, wDp, hDp, pal, style))
 
-            views.setTextViewTextSize(R.id.translation, android.util.TypedValue.COMPLEX_UNIT_SP, 12f + font * 2f)
-            views.setInt(R.id.translation, "setMaxLines", if (tall) 5 else 3)
+            views.setTextViewTextSize(R.id.translation, android.util.TypedValue.COMPLEX_UNIT_SP, (if (compact) 12f else 14f) + (font - 1) * 2f)
+            views.setInt(R.id.translation, "setMaxLines", if (tall) 6 else if (compact) 3 else 4)
             views.setTextViewTextSize(R.id.proverb, android.util.TypedValue.COMPLEX_UNIT_SP, 14f + font * 2f)
             // кнопка переключения слово / прымаўка
-            views.setTextViewText(R.id.modeLabel, if (mode == 0) "слова" else "прымаўка")
+            views.setTextViewText(R.id.modeLabel, if (mode == 0) "Словы" else "Прымаўкі")
             views.setTextColor(R.id.modeArrow, pal.main)
             views.setTextColor(R.id.modeLabel, pal.sub)
             views.setOnClickPendingIntent(
@@ -123,14 +130,14 @@ class WordWidgetProvider : AppWidgetProvider() {
 
                 views.setImageViewBitmap(
                     R.id.wordImg,
-                    StressText.renderWord(context, word.title, pal.main, 24f + font * 4f, (wDp - left - 18).coerceAtLeast(60))
+                    StressText.renderWord(context, word.title, pal.main, (if (compact) 23f else 28f) + (font - 1) * 3f, (wDp - left - 20).coerceAtLeast(60))
                 )
                 views.setContentDescription(R.id.wordImg, word.title)
-                views.setTextViewText(R.id.translation, word.t)
+                views.setTextViewText(R.id.translation, if (compact) word.t else word.t.replace(Regex(";\\s*(?=\\d+\\))"), "\n"))
                 views.setTextColor(R.id.translation, pal.text)
 
                 val exampleText = if (word.a.isNotEmpty()) "${word.e} — ${word.a}" else word.e
-                views.setViewVisibility(R.id.example, vis(word.e.isNotEmpty() && tall))
+                views.setViewVisibility(R.id.example, vis(word.e.isNotEmpty() && hDp >= 260))
                 views.setTextViewText(R.id.example, exampleText)
                 views.setTextColor(R.id.example, pal.sub)
 
