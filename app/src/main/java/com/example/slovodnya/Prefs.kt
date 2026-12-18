@@ -28,6 +28,8 @@ object Prefs {
         return added
     }
 
+    fun scenery(c: Context): Boolean = sp(c).getBoolean("scenery", true)
+    fun setScenery(c: Context, on: Boolean) { sp(c).edit().putBoolean("scenery", on).apply() }
     fun theme(c: Context): Int = sp(c).getInt("theme", 0)
 
     fun setTheme(c: Context, index: Int) {

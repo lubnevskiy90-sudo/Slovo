@@ -59,7 +59,18 @@ object Words {
         return list[(dayNumber() % list.size).toInt()]
     }
 
-    fun find(context: Context, w: String): Word? = all(context).firstOrNull { it.w == w }
+    private var archived: List<Word>? = null
+    fun find(context: Context, w: String): Word? {
+        all(context).firstOrNull { it.w == w }?.let { return it }
+        if (archived == null) {
+            val arr = JSONArray(context.assets.open("words_archive.json").bufferedReader().use { it.readText() })
+            archived = List(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                Word(o.getString("w"), o.getString("t"), o.optString("e"), o.optString("k"), o.optString("a"), o.optString("en"), o.optString("ei"), o.optString("de"), o.optString("di"), o.optString("er"), o.optString("dr"), o.optString("s"))
+            }
+        }
+        return archived?.firstOrNull { it.w == w }
+    }
 }
 
 object Proverbs {

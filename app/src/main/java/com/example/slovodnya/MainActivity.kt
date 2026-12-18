@@ -98,7 +98,7 @@ class MainActivity : Activity() {
         background = GradientDrawable().apply {
             setColor(pal.card)
             cornerRadius = dp(18).toFloat()
-            setStroke(dp(2), pal.main)
+            setStroke(dp(1), pal.main)
         }
     }
 
@@ -118,7 +118,7 @@ class MainActivity : Activity() {
 
         // --- вкладки ---
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val names = listOf("Слова", "Прымаўкі", "Настройки")
+        val names = listOf("Словы", "Прымаўкі", "Налады")
         names.forEachIndexed { i, name ->
             val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 .apply {
@@ -127,7 +127,9 @@ class MainActivity : Activity() {
                 }
             bar.addView(tabButton(name, tab == i, pal) { tab = i; build() }, lp)
         }
-        root.addView(bar, params())
+        root.addView(label("❖  Слова дня", 27f, pal.main, bold = true))
+        root.addView(label("Адкрый родную мову нанова", 14f, pal.sub), params(4))
+        root.addView(bar, params(18))
 
         when (tab) {
             0 -> addWords(root, pal)
@@ -143,8 +145,12 @@ class MainActivity : Activity() {
     // ---------------- Вкладка «Слова» ----------------
     private fun addWords(root: LinearLayout, pal: Palette) {
         val today = Words.today(this)
+        if (Prefs.scenery(this)) {
+            root.addView(LandscapeView(this, !pal.light), LinearLayout.LayoutParams(-1, dp(170)).apply { topMargin = dp(16) })
+            root.addView(label("КРАЯВІД ДНЯ · ілюстрацыя", 12f, pal.sub, bold = true), params(5))
+        }
         val card = cardBox(pal)
-        card.addView(label("СЛОВО ДНЯ", 12f, pal.sub, bold = true))
+        card.addView(label("СЛОВА ДНЯ", 12f, pal.sub, bold = true))
         card.addView(StressWordView(this, today.title, 34f, pal.text, true), params(4))
         card.addView(label(today.t, 18f, pal.text), params(2))
         addTranslations(card, today, pal, true)
@@ -166,6 +172,37 @@ class MainActivity : Activity() {
         )
         root.addView(card, params(16))
 
+        val search = EditText(this).apply {
+            hint = "Пошук слова…"
+            setTextColor(pal.text)
+            setHintTextColor(pal.sub)
+            isSingleLine = true
+        }
+        root.addView(search, params(16))
+        val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(results, params(4))
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                results.removeAllViews()
+                val q = s?.toString()?.trim().orEmpty()
+                if (q.isEmpty()) return
+                val matches = Words.all(this@MainActivity).filter { it.w.contains(q, true) || it.t.contains(q, true) }
+                results.addView(label("Знойдзена: ${matches.size}", 13f, pal.sub))
+                matches.take(30).forEach { w ->
+                    val item = cardBox(pal)
+                    item.addView(StressWordView(this@MainActivity, w.title, 22f, pal.text, true))
+                    item.addView(label(w.t, 15f, pal.text))
+                    item.addView(pill(if (Prefs.isFavorite(this@MainActivity, w.w)) "★" else "☆", pal) {
+                        Prefs.toggleFavorite(this@MainActivity, w.w)
+                        WordWidgetProvider.updateAll(this@MainActivity)
+                        build()
+                    }, params(6, true))
+                    results.addView(item, params(6))
+                }
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
         val favs = Prefs.favorites(this).mapNotNull { Words.find(this, it) }.sortedBy { it.w }
         root.addView(label("ИЗБРАННОЕ (${favs.size})", 12f, pal.sub, bold = true), params(28))
         if (favs.isEmpty()) {
@@ -246,6 +283,13 @@ class MainActivity : Activity() {
     // ---------------- Настройки ----------------
     private fun addSettings(root: LinearLayout, pal: Palette) {
         addThemes(root, pal)
+        root.addView(CheckBox(this).apply {
+            text = "Паказваць краявід дня"
+            setTextColor(pal.text)
+            buttonTintList = ColorStateList.valueOf(pal.main)
+            isChecked = Prefs.scenery(this@MainActivity)
+            setOnCheckedChangeListener { _, on -> Prefs.setScenery(this@MainActivity, on) }
+        }, params(12))
         addAdultToggle(root, pal)
         addCustomProverbs(root, pal)
         root.addView(label("ВИДЖЕТ", 12f, pal.sub, bold = true), params(28))
