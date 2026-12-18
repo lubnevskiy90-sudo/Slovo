@@ -73,7 +73,7 @@ class WordWidgetProvider : AppWidgetProvider() {
 
         private fun render(context: Context, manager: AppWidgetManager, id: Int) {
             val style = Prefs.widgetStyle(context)
-            val pal = if (style == 1 || style == 3) Themes.all[1] else Themes.current(context)
+            val pal = if (style == 3) Themes.all[1] else Themes.current(context)
             val font = Prefs.widgetFont(context)
             val mode = Prefs.widgetMode(context)
 
@@ -86,9 +86,15 @@ class WordWidgetProvider : AppWidgetProvider() {
             val hDp = (if (landscape) opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
                        else opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0))
                 .let { if (it > 0) it else 140 }
-            val tall = hDp >= 180
+            val tall = hDp >= 210
 
             val views = RemoteViews(context.packageName, R.layout.widget_word)
+            val density = context.resources.displayMetrics.density
+            val left = if (style == 0) 44 else if (style == 1) 24 else 14
+            views.setViewPadding(R.id.content, (left * density).toInt(), (12 * density).toInt(), (14 * density).toInt(), (44 * density).toInt())
+            views.setViewPadding(R.id.modeBtn, (left * density).toInt(), 0, (8 * density).toInt(), (5 * density).toInt())
+            views.setTextColor(R.id.widgetHeading, pal.sub)
+            views.setTextViewText(R.id.widgetHeading, if (mode == 0) "СЛОВА ДНЯ" else "ПРЫМАЎКА ДНЯ")
             views.setImageViewBitmap(R.id.bg, WidgetBackground.create(context, wDp, hDp, pal, style))
 
             views.setTextViewTextSize(R.id.translation, android.util.TypedValue.COMPLEX_UNIT_SP, 12f + font * 2f)
@@ -117,7 +123,7 @@ class WordWidgetProvider : AppWidgetProvider() {
 
                 views.setImageViewBitmap(
                     R.id.wordImg,
-                    StressText.renderWord(context, word.title, pal.text, 24f + font * 4f, wDp - 28)
+                    StressText.renderWord(context, word.title, pal.main, 24f + font * 4f, (wDp - left - 18).coerceAtLeast(60))
                 )
                 views.setContentDescription(R.id.wordImg, word.title)
                 views.setTextViewText(R.id.translation, word.t)

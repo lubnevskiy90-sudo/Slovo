@@ -145,10 +145,6 @@ class MainActivity : Activity() {
     // ---------------- Вкладка «Слова» ----------------
     private fun addWords(root: LinearLayout, pal: Palette) {
         val today = Words.today(this)
-        if (Prefs.scenery(this)) {
-            root.addView(LandscapeView(this, !pal.light), LinearLayout.LayoutParams(-1, dp(170)).apply { topMargin = dp(16) })
-            root.addView(label("КРАЯВІД ДНЯ · ілюстрацыя", 12f, pal.sub, bold = true), params(5))
-        }
         val card = cardBox(pal)
         card.addView(label("СЛОВА ДНЯ", 12f, pal.sub, bold = true))
         card.addView(StressWordView(this, today.title, 34f, pal.text, true), params(4))
@@ -163,7 +159,7 @@ class MainActivity : Activity() {
         }
         val isFav = Prefs.isFavorite(this, today.w)
         card.addView(
-            pill(if (isFav) "★  В избранном" else "☆  В избранное", pal) {
+            pill(if (isFav) "★  У абраным" else "☆  У абранае", pal) {
                 Prefs.toggleFavorite(this, today.w)
                 WordWidgetProvider.updateAll(this)
                 build()
@@ -204,10 +200,10 @@ class MainActivity : Activity() {
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
         val favs = Prefs.favorites(this).mapNotNull { Words.find(this, it) }.sortedBy { it.w }
-        root.addView(label("ИЗБРАННОЕ (${favs.size})", 12f, pal.sub, bold = true), params(28))
+        root.addView(label("АБРАНАЕ (${favs.size})", 12f, pal.sub, bold = true), params(28))
         if (favs.isEmpty()) {
             root.addView(
-                label("Пока пусто. Нажмите ☆ у слова дня или на самом виджете.", 15f, pal.sub),
+                label("Пакуль пуста. Націсніце ☆ каля слова дня або на віджэце.", 15f, pal.sub),
                 params(8)
             )
         }
@@ -263,17 +259,17 @@ class MainActivity : Activity() {
         card.addView(label("ПРЫМАЎКА ДНЯ", 12f, pal.sub, bold = true))
         card.addView(label(pr.p, 24f, pal.text, bold = true), params(8))
         if (pr.m.isNotEmpty()) {
-            card.addView(label("ЗНАЧЕНИЕ", 12f, pal.sub, bold = true), params(18))
+            card.addView(label("ЗНАЧЭННЕ", 12f, pal.sub, bold = true), params(18))
             card.addView(label(pr.m, 16f, pal.text), params(2))
         }
         if (pr.a.isNotEmpty()) {
-            card.addView(label("РУССКИЙ АНАЛОГ", 12f, pal.sub, bold = true), params(14))
+            card.addView(label("РУСКІ АДПАВЕДНІК", 12f, pal.sub, bold = true), params(14))
             card.addView(label(pr.a, 16f, pal.text, italic = true), params(2))
         }
         root.addView(card, params(16))
         root.addView(
             label(
-                "Новая прымаўка каждый день. Формулировки в разных регионах могут немного отличаться.",
+                "Новая прымаўка штодня. У розных мясцінах фармулёўкі могуць адрознівацца.",
                 13f, pal.sub
             ),
             params(14)
@@ -285,7 +281,7 @@ class MainActivity : Activity() {
         addThemes(root, pal)
         root.addView(label("СТЫЛЬ ВІДЖЭТА", 12f, pal.sub, bold = true), params(24))
         val styles = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
-        listOf("Краявід", "Атмасфера", "Спадчына", "Начная Беларусь").forEachIndexed { i, name ->
+        listOf("Вышыванка", "Сучаснасць", "Спадчына", "Начная спадчына").forEachIndexed { i, name ->
             styles.addView(RadioButton(this).apply {
                 id = 2000 + i; text = name; setTextColor(pal.text)
                 buttonTintList = ColorStateList.valueOf(pal.main)
@@ -309,30 +305,16 @@ class MainActivity : Activity() {
             Prefs.setWidgetFont(this, id - 2100); WordWidgetProvider.updateAll(this)
         }
         root.addView(fonts, params(4))
-        root.addView(CheckBox(this).apply {
-            text = "Паказваць краявід дня"
-            setTextColor(pal.text)
-            buttonTintList = ColorStateList.valueOf(pal.main)
-            isChecked = Prefs.scenery(this@MainActivity)
-            setOnCheckedChangeListener { _, on -> Prefs.setScenery(this@MainActivity, on) }
-        }, params(12))
-        root.addView(android.widget.Button(this).apply {
-            text = "Аўтары фотаздымкаў"
-            setOnClickListener {
-                val credits = runCatching { assets.open("photos/credits.txt").bufferedReader().use { it.readText() } }.getOrDefault("Фотаздымкі недаступныя")
-                android.app.AlertDialog.Builder(this@MainActivity).setTitle("Аўтары фотаздымкаў").setMessage(credits).setPositiveButton("OK", null).show()
-            }
-        }, params(12))
         addAdultToggle(root, pal)
         addCustomProverbs(root, pal)
-        root.addView(label("ВИДЖЕТ", 12f, pal.sub, bold = true), params(28))
+        root.addView(label("ВІДЖЭТ", 12f, pal.sub, bold = true), params(28))
         root.addView(
             label(
-                "Добавить: долгий тап по рабочему столу → «Виджеты» → «Слова дня».\n" +
-                    "Стрелка ↔ внизу слева на виджете переключает слово дня и прымаўку дня.\n" +
-                    "Звёздочка внизу справа добавляет слово в избранное.\n" +
-                    "Если растянуть виджет по высоте, появятся пример или значение прымаўки.\n" +
-                    "Тап по виджету открывает приложение на нужной вкладке.",
+                "Каб дадаць: утрымлівайце палец на галоўным экране → «Віджэты» → «Слова дня».\n" +
+                    "Стрэлка ↔ унізе злева пераключае слова дня і прымаўку дня.\n" +
+                    "Зорачка ўнізе справа дадае слова ў абранае.\n" +
+                    "Павялічце вышыню віджэта, каб убачыць прыклад або значэнне прымаўкі.\n" +
+                    "Націск на віджэт адкрывае патрэбную ўкладку праграмы.",
                 14f, pal.text
             ),
             params(8)
@@ -343,7 +325,7 @@ class MainActivity : Activity() {
     private fun addAdultToggle(root: LinearLayout, pal: Palette) {
         root.addView(label("ПРЫМАЎКІ", 12f, pal.sub, bold = true), params(28))
         val cb = CheckBox(this).apply {
-            text = "Включать подборку из 67 прымаўок"
+            text = "Паказваць падборку з 67 прымавак (18+)"
             setTextColor(pal.text)
             buttonTintList = ColorStateList.valueOf(pal.main)
             isChecked = Prefs.showAdult(this@MainActivity)
@@ -355,7 +337,7 @@ class MainActivity : Activity() {
         root.addView(cb, params(6))
         root.addView(
             label(
-                "Грубая лексика будет видна на виджете на главном экране. Отключите, если не хотите её показывать.",
+                "Грубая лексіка будзе бачная на віджэце. Адключыце, калі не хочаце яе паказваць.",
                 13f, pal.sub
             ),
             params(4)
@@ -381,11 +363,11 @@ class MainActivity : Activity() {
     }
 
     private fun addCustomProverbs(root: LinearLayout, pal: Palette) {
-        root.addView(label("МОИ ПРЫМАЎКІ", 12f, pal.sub, bold = true), params(28))
+        root.addView(label("МАЕ ПРЫМАЎКІ", 12f, pal.sub, bold = true), params(28))
         root.addView(
             label(
-                "Вставьте одну или несколько прымаўок, каждая с новой строки. " +
-                    "Если после прымаўки идёт « — » и пояснение, оно сохранится как значение.",
+                "Увядзіце адну або некалькі прымавак, кожную з новага радка. " +
+                    "Калі пасля прымаўкі стаіць « — » і тлумачэнне, яно захаваецца як значэнне.",
                 13f, pal.sub
             ),
             params(6)
@@ -407,7 +389,7 @@ class MainActivity : Activity() {
         }
         root.addView(input, params(8))
         root.addView(
-            pill("Добавить", pal) {
+            pill("Дадаць", pal) {
                 val items = parseProverbs(input.text.toString())
                 if (items.isNotEmpty()) {
                     Prefs.addCustomProverbs(this, items)
@@ -421,7 +403,7 @@ class MainActivity : Activity() {
         val custom = Prefs.customProverbs(this)
         if (custom.isNotEmpty()) {
             val only = CheckBox(this).apply {
-                text = "Показывать только мои"
+                text = "Паказваць толькі мае"
                 setTextColor(pal.text)
                 buttonTintList = ColorStateList.valueOf(pal.main)
                 isChecked = Prefs.onlyCustom(this@MainActivity)
@@ -431,7 +413,7 @@ class MainActivity : Activity() {
                 }
             }
             root.addView(only, params(10))
-            root.addView(label("Добавлено: ${custom.size}", 13f, pal.sub), params(8))
+            root.addView(label("Дададзена: ${custom.size}", 13f, pal.sub), params(8))
             for (x in custom) root.addView(customRow(x, pal), params(8))
         }
     }
@@ -464,7 +446,7 @@ class MainActivity : Activity() {
 
     // ---------------- Тема ----------------
     private fun addThemes(root: LinearLayout, pal: Palette) {
-        root.addView(label("ТЕМА", 12f, pal.sub, bold = true), params(24))
+        root.addView(label("ТЭМА", 12f, pal.sub, bold = true), params(24))
         val group = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         Themes.all.forEachIndexed { i, t ->
             val rb = RadioButton(this).apply {

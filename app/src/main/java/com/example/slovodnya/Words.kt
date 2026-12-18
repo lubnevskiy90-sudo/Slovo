@@ -18,7 +18,7 @@ data class Word(
     val dr: String = "",   // чтение немецкого слова русскими буквами
     val s: String = ""     // слово с ударением
 ) {
-    val kindLabel: String get() = if (k.isEmpty()) "Пример" else k
+    val kindLabel: String get() = if (k.isEmpty()) "Прыклад" else k
 
     /** Слово с ударением (если есть) и с большой буквы. */
     val title: String
@@ -75,8 +75,8 @@ object Words {
 
 object Proverbs {
     private val EMPTY = Proverb(
-        "Добавьте свои прымаўки в «Настройках»",
-        "Настройки → Мои прымаўкі",
+        "Дадайце свае прымаўкі ў «Наладах»",
+        "Налады → Мае прымаўкі",
         ""
     )
 

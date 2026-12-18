@@ -2,7 +2,6 @@ package com.example.slovodnya
 
 import android.content.Context
 import android.graphics.*
-import java.util.Calendar
 
 object WidgetBackground {
     fun create(context: Context, wDp: Int, hDp: Int, pal: Palette, style: Int): Bitmap {
@@ -17,27 +16,30 @@ object WidgetBackground {
         val rect = RectF(0f, 0f, width, height)
         c.clipPath(Path().apply { addRoundRect(rect, 20f, 20f, Path.Direction.CW) })
         p.color = pal.appBg; c.drawRect(rect, p)
-        if (style != 2) {
-            val photoHeight = if (style == 0) minOf(22f, height * .15f) else height
-            val photo = DailyPhoto.bitmap(context)
-            if (photo != null) { DailyPhoto.draw(c, photo, RectF(0f,0f,width,photoHeight),style == 3 || !pal.light) } else {
-            val view = LandscapeView(context, style == 3 || !pal.light)
-            view.layout(0, 0, w, h)
-            c.save(); c.scale(width / w, photoHeight / h); view.draw(c); c.restore()
+        if (style == 0) {
+            p.color = pal.main; c.drawRect(0f, 0f, 32f, height, p)
+            p.color = pal.onMain
+            var y = (height % 28f) / 2f + 14f
+            while (y < height + 14f) {
+                val diamond = Path().apply {
+                    fillType = Path.FillType.EVEN_ODD
+                    moveTo(16f,y-11f); lineTo(27f,y); lineTo(16f,y+11f); lineTo(5f,y); close()
+                    moveTo(16f,y-6f); lineTo(22f,y); lineTo(16f,y+6f); lineTo(10f,y); close()
+                }
+                c.drawPath(diamond,p)
+                c.drawRect(13f,y-3f,19f,y+3f,p)
+                c.drawRect(14f,y+13f,18f,y+15f,p)
+                y += 28f
             }
-            if (style != 0) {
-                p.color = if (style == 1) Color.argb(195, 15, 25, 23) else Color.argb(220, 19, 19, 28)
-                c.drawRect(rect, p)
+        } else if (style == 1) {
+            p.color = pal.main; c.drawRoundRect(10f,16f,14f,height-16f,2f,2f,p)
+        } else {
+            p.color = pal.main
+            for (i in -2..2) {
+                val x = width / 2 + i * 14f
+                c.drawPath(Path().apply { moveTo(x,5f); lineTo(x+4f,9f); lineTo(x,13f); lineTo(x-4f,9f); close() },p)
             }
         }
-        p.color = pal.main
-        val y = if (style == 0) 9f else 10f
-        for (i in -2..2) {
-            val x = width / 2 + i * 12f
-            c.drawPath(Path().apply { moveTo(x,y-4); lineTo(x+4,y); lineTo(x,y+4); lineTo(x-4,y); close() },p)
-        }
-        p.alpha = 75; p.strokeWidth = 0.7f
-        c.drawLine(18f,height-34f,width-18f,height-34f,p)
         return bmp
     }
 }

@@ -28,16 +28,17 @@ for season in ('Winter','Spring','Summer','Autumn'):
    if not re.search(r'landscape|forest|river|lake|field|nature|countryside|snow|пейзаж|лес|рек[аиу]|озер|озёр|поле|снег|краявід|возера|рака|пушча|pushcha|сад|ручей|неман|дрыса',desc): continue
    if re.search(r'church|monument|festival|portrait|railway|церковь|памятник|фестиваль|вокзал|станция|портрет',desc): continue
    lic=val('LicenseShortName'); author=val('Artist'); link=val('LicenseUrl')
-   if not re.fullmatch(r'CC BY(?:-SA)? [234]\.0',lic) or not author or not link or val('Restrictions').lower() not in ('','none','no','false'): continue
+   if not re.fullmatch(r'CC BY(?:-SA)? [234]\.0',lic) or not author or not link: continue
+   if val('Restrictions').lower() not in ('','none','no','false','no restrictions'): continue
    try:
     with tempfile.TemporaryDirectory() as d:
-     src=pathlib.Path(d)/'source.jpg'; src.write_bytes(get(info['thumburl']))
+     src=pathlib.Path(d)/'source.jpg'; src.write_bytes(get(info.get('thumburl') or info['url']))
      dest=root/f'{season.lower()}_{n:02}.webp'
      subprocess.run(['convert',str(src),'-auto-orient','-resize','960x960>','-strip','-quality','78',str(dest)],check=True)
    except Exception as e: print(title,e); continue
-   used.add(title); n+=1; credits.append(f'{dest.name}: {title}\n{author} — {lic}\n{info["descriptionurl"]}\n{link}\nResized / WebP; displayed cropped or darkened.'); print(season,n,title,flush=True)
+   used.add(title); n+=1; credits.append(f'{dest.name}: {title}\n{author} — {lic}\n{info["descriptionurl"]}\n{link}\nПамер зменшаны / WebP; магчымыя абразанне і зацямненне.'); print(season,n,title,flush=True)
    time.sleep(1)
-   if n==15: break
-  if n==15: break
- if n<15: print(f'WARNING: {season}: {n}/15 photographs; illustrations used if none',flush=True)
+   if n==5: break
+  if n==5: break
+ if n<5: print(f'WARNING: {season}: {n}/5 photographs; illustrations used if none',flush=True)
 (root/'credits.txt').write_text('\n\n'.join(credits) or 'Фотаздымкі недаступныя. Выкарыстоўваюцца ілюстрацыі.',encoding='utf-8')
