@@ -316,6 +316,13 @@ class MainActivity : Activity() {
             isChecked = Prefs.scenery(this@MainActivity)
             setOnCheckedChangeListener { _, on -> Prefs.setScenery(this@MainActivity, on) }
         }, params(12))
+        root.addView(android.widget.Button(this).apply {
+            text = "Аўтары фотаздымкаў"
+            setOnClickListener {
+                val credits = runCatching { assets.open("photos/credits.txt").bufferedReader().use { it.readText() } }.getOrDefault("Фотаздымкі недаступныя")
+                android.app.AlertDialog.Builder(this@MainActivity).setTitle("Аўтары фотаздымкаў").setMessage(credits).setPositiveButton("OK", null).show()
+            }
+        }, params(12))
         addAdultToggle(root, pal)
         addCustomProverbs(root, pal)
         root.addView(label("ВИДЖЕТ", 12f, pal.sub, bold = true), params(28))

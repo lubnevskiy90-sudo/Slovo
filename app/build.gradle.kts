@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.slovodnya"
         minSdk = 24
         targetSdk = 34
-        versionCode = 14
-        versionName = "2.2"
+        versionCode = 15
+        versionName = "2.3"
     }
 
     signingConfigs {
@@ -48,3 +48,10 @@ android {
         jvmTarget = "17"
     }
 }
+
+val prepareLandscapePhotos by tasks.registering(Exec::class) {
+    workingDir(projectDir)
+    commandLine("python3", "tools/photos.py")
+    onlyIf { !file("src/main/assets/photos/credits.txt").exists() }
+}
+tasks.named("preBuild") { dependsOn(prepareLandscapePhotos) }

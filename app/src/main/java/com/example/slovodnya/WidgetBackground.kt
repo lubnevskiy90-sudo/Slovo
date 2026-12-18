@@ -19,9 +19,12 @@ object WidgetBackground {
         p.color = pal.appBg; c.drawRect(rect, p)
         if (style != 2) {
             val photoHeight = if (style == 0) minOf(22f, height * .15f) else height
+            val photo = DailyPhoto.bitmap(context)
+            if (photo != null) { DailyPhoto.draw(c, photo, RectF(0f,0f,width,photoHeight),style == 3 || !pal.light) } else {
             val view = LandscapeView(context, style == 3 || !pal.light)
             view.layout(0, 0, w, h)
             c.save(); c.scale(width / w, photoHeight / h); view.draw(c); c.restore()
+            }
             if (style != 0) {
                 p.color = if (style == 1) Color.argb(195, 15, 25, 23) else Color.argb(220, 19, 19, 28)
                 c.drawRect(rect, p)

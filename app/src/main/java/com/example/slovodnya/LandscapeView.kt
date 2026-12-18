@@ -10,7 +10,7 @@ class LandscapeView(context: Context, private val night: Boolean) : View(context
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val date = Calendar.getInstance()
     private val season = when(date.get(Calendar.MONTH)) { 11,0,1 -> 0; 2,3,4 -> 1; 5,6,7 -> 2; else -> 3 }
-    init { contentDescription = "Сезонны краявід Беларусі, ілюстрацыя" }
+    init { contentDescription = "Сезонны краявід Беларусі" }
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
         if (width == 0 || height == 0) return
@@ -18,6 +18,8 @@ class LandscapeView(context: Context, private val night: Boolean) : View(context
         val clip = Path().apply { addRoundRect(RectF(0f,0f,800f,360f),24f,24f,Path.Direction.CW) }; c.clipPath(clip)
         fun color(s: String) = Color.parseColor(s)
         fun fill(s: String) { p.shader = null; p.color = color(s) }
+        val photo = DailyPhoto.bitmap(context)
+        if (photo != null) { DailyPhoto.draw(c, photo, RectF(0f,0f,800f,360f),night); c.restore(); return }
         val sky = if(night) arrayOf("#151D35","#62677C") else arrayOf("#9CBED0","#F6DEB4")
         p.shader = LinearGradient(0f,0f,0f,360f,color(sky[0]),color(sky[1]),Shader.TileMode.CLAMP)
         c.drawRect(0f,0f,800f,360f,p)
