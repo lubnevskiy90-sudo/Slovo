@@ -292,7 +292,6 @@ class MainActivity : Activity() {
             Prefs.setWidgetFont(this, id - 2100); WordWidgetProvider.updateAll(this)
         }
         root.addView(fonts, params(4))
-        addAdultToggle(root, pal)
         addCustomProverbs(root, pal)
         root.addView(label("ВІДЖЭТ", 12f, pal.sub, bold = true), params(28))
         root.addView(
@@ -305,29 +304,6 @@ class MainActivity : Activity() {
                 14f, pal.text
             ),
             params(8)
-        )
-    }
-
-    // ---------------- Нецензурные прымаўки ----------------
-    private fun addAdultToggle(root: LinearLayout, pal: Palette) {
-        root.addView(label("ПРЫМАЎКІ", 12f, pal.sub, bold = true), params(28))
-        val cb = CheckBox(this).apply {
-            text = "Паказваць прымаўкі 18+"
-            setTextColor(pal.text)
-            buttonTintList = ColorStateList.valueOf(pal.main)
-            isChecked = Prefs.showAdult(this@MainActivity)
-            setOnCheckedChangeListener { _, on ->
-                Prefs.setShowAdult(this@MainActivity, on)
-                WordWidgetProvider.updateAll(this@MainActivity)
-            }
-        }
-        root.addView(cb, params(6))
-        root.addView(
-            label(
-                "Грубая лексіка можа з’яўляцца ў праграме і на віджэце. Адключыце, калі не хочаце яе паказваць.",
-                13f, pal.sub
-            ),
-            params(4)
         )
     }
 

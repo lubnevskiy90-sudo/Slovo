@@ -81,10 +81,4 @@ object Prefs {
         sp(c).edit().putBoolean("only_custom", on).apply()
     }
 
-    /** Включать нецензурные прымаўки (по умолчанию да). */
-    fun showAdult(c: Context): Boolean = sp(c).getBoolean("show_adult", true)
-
-    fun setShowAdult(c: Context, on: Boolean) {
-        sp(c).edit().putBoolean("show_adult", on).apply()
-    }
 }

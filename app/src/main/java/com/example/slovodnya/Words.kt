@@ -81,16 +81,6 @@ object Proverbs {
     )
 
     private var adult: List<Proverb>? = null
-    private var regular: List<Proverb>? = null
-
-    private fun loadRegular(context: Context): List<Proverb> {
-        regular?.let { return it }
-        val arr = JSONArray(context.assets.open("proverbs.json").bufferedReader().use { it.readText() })
-        return List(arr.length()) { i ->
-            val o = arr.getJSONObject(i)
-            Proverb(o.getString("p"), o.optString("m", ""), o.optString("a", ""))
-        }.also { regular = it }
-    }
 
     /** Подборка пользователя (67 прымаўок, перенесены из его сообщения). */
     private fun loadAdult(context: Context): List<Proverb> {
@@ -106,7 +96,7 @@ object Proverbs {
     }
 
     private fun base(context: Context): List<Proverb> =
-        loadRegular(context) + if (Prefs.showAdult(context)) loadAdult(context) else emptyList()
+        loadAdult(context)
 
     fun all(context: Context): List<Proverb> {
         val custom = Prefs.customProverbs(context)
