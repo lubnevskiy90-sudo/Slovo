@@ -283,6 +283,32 @@ class MainActivity : Activity() {
     // ---------------- Настройки ----------------
     private fun addSettings(root: LinearLayout, pal: Palette) {
         addThemes(root, pal)
+        root.addView(label("СТЫЛЬ ВІДЖЭТА", 12f, pal.sub, bold = true), params(24))
+        val styles = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        listOf("Краявід", "Атмасфера", "Спадчына", "Начная Беларусь").forEachIndexed { i, name ->
+            styles.addView(RadioButton(this).apply {
+                id = 2000 + i; text = name; setTextColor(pal.text)
+                buttonTintList = ColorStateList.valueOf(pal.main)
+            })
+        }
+        styles.check(2000 + Prefs.widgetStyle(this))
+        styles.setOnCheckedChangeListener { _, id ->
+            Prefs.setWidgetStyle(this, id - 2000); WordWidgetProvider.updateAll(this)
+        }
+        root.addView(styles, params(4))
+        root.addView(label("ПАМЕР ШРЫФТУ ВІДЖЭТА", 12f, pal.sub, bold = true), params(12))
+        val fonts = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        listOf("Малы", "Звычайны", "Вялікі").forEachIndexed { i, name ->
+            fonts.addView(RadioButton(this).apply {
+                id = 2100 + i; text = name; setTextColor(pal.text)
+                buttonTintList = ColorStateList.valueOf(pal.main)
+            })
+        }
+        fonts.check(2100 + Prefs.widgetFont(this))
+        fonts.setOnCheckedChangeListener { _, id ->
+            Prefs.setWidgetFont(this, id - 2100); WordWidgetProvider.updateAll(this)
+        }
+        root.addView(fonts, params(4))
         root.addView(CheckBox(this).apply {
             text = "Паказваць краявід дня"
             setTextColor(pal.text)
@@ -296,8 +322,8 @@ class MainActivity : Activity() {
         root.addView(
             label(
                 "Добавить: долгий тап по рабочему столу → «Виджеты» → «Слова дня».\n" +
-                    "Стрелка ↔ слева на виджете переключает слово дня и прымаўку дня.\n" +
-                    "Звёздочка справа добавляет слово в избранное.\n" +
+                    "Стрелка ↔ внизу слева на виджете переключает слово дня и прымаўку дня.\n" +
+                    "Звёздочка внизу справа добавляет слово в избранное.\n" +
                     "Если растянуть виджет по высоте, появятся пример или значение прымаўки.\n" +
                     "Тап по виджету открывает приложение на нужной вкладке.",
                 14f, pal.text

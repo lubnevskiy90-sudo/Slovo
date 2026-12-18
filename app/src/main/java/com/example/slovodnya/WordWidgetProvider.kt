@@ -72,7 +72,9 @@ class WordWidgetProvider : AppWidgetProvider() {
         private fun vis(on: Boolean): Int = if (on) View.VISIBLE else View.GONE
 
         private fun render(context: Context, manager: AppWidgetManager, id: Int) {
-            val pal = Themes.current(context)
+            val style = Prefs.widgetStyle(context)
+            val pal = if (style == 1 || style == 3) Themes.all[1] else Themes.current(context)
+            val font = Prefs.widgetFont(context)
             val mode = Prefs.widgetMode(context)
 
             val opts = manager.getAppWidgetOptions(id)
@@ -87,8 +89,11 @@ class WordWidgetProvider : AppWidgetProvider() {
             val tall = hDp >= 180
 
             val views = RemoteViews(context.packageName, R.layout.widget_word)
-            views.setImageViewBitmap(R.id.bg, OrnamentBackground.create(context, wDp, hDp, pal))
+            views.setImageViewBitmap(R.id.bg, WidgetBackground.create(context, wDp, hDp, pal, style))
 
+            views.setTextViewTextSize(R.id.translation, android.util.TypedValue.COMPLEX_UNIT_SP, 12f + font * 2f)
+            views.setInt(R.id.translation, "setMaxLines", if (tall) 5 else 3)
+            views.setTextViewTextSize(R.id.proverb, android.util.TypedValue.COMPLEX_UNIT_SP, 14f + font * 2f)
             // кнопка переключения слово / прымаўка
             views.setTextViewText(R.id.modeLabel, if (mode == 0) "слова" else "прымаўка")
             views.setTextColor(R.id.modeArrow, pal.main)
@@ -112,7 +117,7 @@ class WordWidgetProvider : AppWidgetProvider() {
 
                 views.setImageViewBitmap(
                     R.id.wordImg,
-                    StressText.renderWord(context, word.title, pal.text, 28f, wDp - 104)
+                    StressText.renderWord(context, word.title, pal.text, 24f + font * 4f, wDp - 28)
                 )
                 views.setContentDescription(R.id.wordImg, word.title)
                 views.setTextViewText(R.id.translation, word.t)
