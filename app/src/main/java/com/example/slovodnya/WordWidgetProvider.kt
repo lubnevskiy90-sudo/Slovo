@@ -159,10 +159,13 @@ class WordWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.example, View.GONE)
                 views.setViewVisibility(R.id.fav, View.GONE)
                 views.setViewVisibility(R.id.proverb, View.VISIBLE)
-                views.setViewVisibility(R.id.proverbMeaning, vis(tall && pr.m.isNotEmpty()))
+                views.setViewVisibility(R.id.proverbMeaning, vis(pr.m.isNotBlank()))
 
                 views.setTextViewText(R.id.proverb, pr.p)
                 views.setTextColor(R.id.proverb, pal.text)
+                views.setInt(R.id.proverb, "setMaxLines", if (compact) 2 else 4)
+                views.setInt(R.id.proverbMeaning, "setMaxLines", if (tall) 5 else if (compact) 2 else 3)
+                views.setTextViewTextSize(R.id.proverbMeaning, android.util.TypedValue.COMPLEX_UNIT_SP, if (compact) 12f else 14f)
                 views.setTextViewText(R.id.proverbMeaning, pr.m)
                 views.setTextColor(R.id.proverbMeaning, pal.sub)
             }
