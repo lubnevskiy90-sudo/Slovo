@@ -39,6 +39,27 @@ class MainActivity : Activity() {
         build()
         WordWidgetProvider.updateAll(this)
         DailyUpdate.schedule(this)
+        if (intent.getBooleanExtra("showDay", false)) {
+            intent.removeExtra("showDay")
+            showDay()
+        }
+    }
+
+    private fun showDay(date: java.util.Calendar = java.util.Calendar.getInstance()) {
+        val page = DayBook.page(date)
+        val stamp = DayBook.label(DayBook.date(date)) + " " + date.get(java.util.Calendar.YEAR)
+        val body = page.entries.joinToString("\n\n") {
+            it.name + "\n" + it.section + "\n" + it.detail
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(stamp)
+            .setMessage(if(page.today) body else "З гісторыі Беларусі · факт дня\n\n" + body)
+            .setPositiveButton("Закрыць", null)
+            .setNeutralButton("Іншая дата") { _, _ ->
+                android.app.DatePickerDialog(this, { _,y,m,d ->
+                    showDay(java.util.GregorianCalendar(y,m,d))
+                }, date.get(java.util.Calendar.YEAR),date.get(java.util.Calendar.MONTH),date.get(java.util.Calendar.DAY_OF_MONTH)).show()
+            }.show()
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -159,6 +180,11 @@ class MainActivity : Activity() {
         card.addView(label(if (chosen == null) "СЛОВА ДНЯ" else "СЛОВА", 12f, pal.sub, bold = true))
         card.addView(StressWordView(this, today.title, 34f, pal.text, true), params(4))
         card.addView(label(today.t, 18f, pal.text), params(2))
+        if (book.getBoolean("dayEnabled",true)) {
+            val day = DayBook.page()
+            card.addView(label(day.heading,13f,pal.sub,bold=true),params(12))
+            card.addView(pill(day.headline + "  ›",pal) { showDay() },params(4))
+        }
         addTranslations(card, today, pal, true)
         if (today.e.isNotEmpty()) {
             card.addView(label(today.kindLabel, 12f, pal.sub, bold = true), params(14))
@@ -334,6 +360,17 @@ class MainActivity : Activity() {
 
     // ---------------- Настройки ----------------
     private fun addSettings(root: LinearLayout, pal: Palette) {
+        root.addView(CheckBox(this).apply {
+            text = "Сёння ў Беларусі"
+            setTextColor(pal.text)
+            isChecked = book.getBoolean("dayEnabled",true)
+            setOnCheckedChangeListener { _, on ->
+                book.edit().putBoolean("dayEnabled",on).apply()
+                WordWidgetProvider.updateAll(this@MainActivity)
+            }
+        },params(14))
+        root.addView(label("Народныя і рэлігійныя святы, літаратура і гісторыя. Калі няма падзеі на гэтую дату, з’явіцца факт пра мінулае. Мясцовыя звычаі могуць адрознівацца.",14f,pal.sub),params(4))
+        root.addView(pill("Адкрыць каляндар",pal) { showDay() },params(6))
         addThemes(root, pal)
         widgetStyles(root, pal)
         root.addView(label("ПАМЕР ШРЫФТУ ВІДЖЭТА", 12f, pal.sub, bold = true), params(12))

@@ -119,6 +119,24 @@ class WordWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_word)
             val density = context.resources.displayMetrics.density
             val compact = hDp < 180
+            val showDay = mode == 0 && prefs.getBoolean("dayEnabled",true)
+            views.setViewVisibility(R.id.dayLink,vis(showDay))
+            views.setViewVisibility(R.id.headerDay,vis(!showDay || !compact))
+            if (showDay) {
+                val page = DayBook.page()
+                val prefix = if (page.today) {
+                    if(compact) DayBook.label(DayBook.date(java.util.Calendar.getInstance())) + " · " else "Сёння · "
+                } else if (wDp < 270) "Факт · " else "З гісторыі · "
+                views.setTextViewText(R.id.dayLink,prefix + page.headline + "  ›")
+                views.setTextColor(R.id.dayLink,pal.main)
+                views.setContentDescription(R.id.dayLink,page.heading + ". " + page.headline)
+                val details = Intent(context,MainActivity::class.java)
+                    .setAction("com.example.slovodnya.OPEN_DAY")
+                    .putExtra("showDay",true).putExtra("tab",0)
+                    .putExtra("choice",visibleWord(context,id).w)
+                views.setOnClickPendingIntent(R.id.dayLink,PendingIntent.getActivity(context,id,details,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            }
             val left = 48
             val towel = WidgetBackground.style(context) == 6
             val top = if (towel) 11 else if (compact) 8 else 12
@@ -134,7 +152,7 @@ class WordWidgetProvider : AppWidgetProvider() {
             views.setImageViewBitmap(R.id.bg, WidgetBackground.create(context, wDp, hDp, pal, quiet = mode == 1 || hDp >= 260))
 
             views.setTextViewTextSize(R.id.translation, android.util.TypedValue.COMPLEX_UNIT_SP, (if (compact) 12f else 14f) + (font - 1) * 2f)
-            views.setInt(R.id.translation, "setMaxLines", if (tall) 6 else if (compact) 3 else 4)
+            views.setInt(R.id.translation, "setMaxLines", if(showDay && hDp < 155) 1 else if(showDay && hDp < 210) 2 else if (tall) 6 else if (compact) 3 else 4)
             views.setTextViewTextSize(R.id.proverb, android.util.TypedValue.COMPLEX_UNIT_SP, (14f + font * 2f - (Proverbs.today(context).p.length / (if (compact) 30 else 50)).coerceAtMost(4)).coerceAtLeast(12f))
             // кнопка переключения слово / прымаўка
             views.setTextViewText(R.id.modeLabel, if (mode == 0) "Прымаўкі" else "Віктарына")
@@ -160,7 +178,7 @@ class WordWidgetProvider : AppWidgetProvider() {
 
                 views.setImageViewBitmap(
                     R.id.wordImg,
-                    StressText.renderWord(context, word.title, pal.main, (if (compact) 23f else 28f) + (font - 1) * 3f, (wDp - left - 20).coerceAtLeast(60))
+                    StressText.renderWord(context, word.title, pal.main, (if (showDay && compact) 18f else if (compact) 23f else 28f) + (font - 1) * 3f, (wDp - left - 20).coerceAtLeast(60))
                 )
                 views.setContentDescription(R.id.wordImg, word.title)
                 views.setTextViewText(R.id.translation, if (compact) word.t else word.t.replace(Regex(";\\s*(?=\\d+\\))"), "\n"))
