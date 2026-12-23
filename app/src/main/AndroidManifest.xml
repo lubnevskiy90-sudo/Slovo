@@ -10,6 +10,8 @@
         android:label="@string/app_name"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
+        <provider android:name=".CardProvider" android:authorities="${applicationId}.cards"
+            android:exported="false" android:grantUriPermissions="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

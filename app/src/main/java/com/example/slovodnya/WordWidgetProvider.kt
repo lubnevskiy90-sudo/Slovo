@@ -36,13 +36,24 @@ class WordWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        val widget = intent.getIntExtra("widget", -1)
         when (intent.action) {
+            NEXT -> {
+                if (widget < 0) return
+                val prefs = context.getSharedPreferences("collection",0)
+                val old = visibleWord(context,widget)
+                val item = Words.all(context).filter { it.w != old.w }.randomOrNull()
+                prefs.edit().putString("choice$widget",item?.w).putLong("day$widget",dayNumber()).apply()
+                updateAll(context)
+            }
             ACTION_TOGGLE_FAV -> {
-                Prefs.toggleFavorite(context, Words.today(context).w)
+                Prefs.toggleFavorite(context, visibleWord(context,widget).w)
                 updateAll(context)
             }
             ACTION_TOGGLE_MODE -> {
-                Prefs.setWidgetMode(context, 1 - Prefs.widgetMode(context))
+                val id = intent.getIntExtra("widget", -1)
+                val prefs = context.getSharedPreferences("collection", 0)
+                if (id >= 0) prefs.edit().putInt("mode$id", 1 - prefs.getInt("mode$id", Prefs.widgetMode(context))).apply()
                 updateAll(context)
             }
             DailyUpdate.ACTION_DAILY,
@@ -58,6 +69,15 @@ class WordWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        private const val NEXT = "com.example.slovodnya.NEXT"
+        private fun visibleWord(c: Context,id: Int): Word {
+            val p = c.getSharedPreferences("collection",0)
+            if (p.getLong("day$id",-1L) == dayNumber()) {
+                val key = p.getString("choice$id",null)
+                Words.all(c).find { it.w == key }?.let { return it }
+            }
+            return Words.today(c)
+        }
         const val ACTION_TOGGLE_FAV = "com.example.slovodnya.TOGGLE_FAV"
         const val ACTION_TOGGLE_MODE = "com.example.slovodnya.TOGGLE_MODE"
 
@@ -72,9 +92,10 @@ class WordWidgetProvider : AppWidgetProvider() {
         private fun vis(on: Boolean): Int = if (on) View.VISIBLE else View.GONE
 
         private fun render(context: Context, manager: AppWidgetManager, id: Int) {
-            val pal = Themes.current(context)
+            val prefs = context.getSharedPreferences("collection", 0)
+            val pal = widgetPalette(context)
             val font = Prefs.widgetFont(context)
-            val mode = Prefs.widgetMode(context)
+            val mode = prefs.getInt("mode$id", Prefs.widgetMode(context))
 
             val opts = manager.getAppWidgetOptions(id)
             val landscape =
@@ -105,7 +126,7 @@ class WordWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewTextSize(R.id.translation, android.util.TypedValue.COMPLEX_UNIT_SP, (if (compact) 12f else 14f) + (font - 1) * 2f)
             views.setInt(R.id.translation, "setMaxLines", if (tall) 6 else if (compact) 3 else 4)
-            views.setTextViewTextSize(R.id.proverb, android.util.TypedValue.COMPLEX_UNIT_SP, 14f + font * 2f)
+            views.setTextViewTextSize(R.id.proverb, android.util.TypedValue.COMPLEX_UNIT_SP, (14f + font * 2f - (Proverbs.today(context).p.length / (if (compact) 30 else 50)).coerceAtMost(4)).coerceAtLeast(12f))
             // кнопка переключения слово / прымаўка
             views.setTextViewText(R.id.modeLabel, if (mode == 0) "Словы" else "Прымаўкі")
             views.setTextColor(R.id.modeArrow, pal.main)
@@ -113,14 +134,15 @@ class WordWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(
                 R.id.modeBtn,
                 PendingIntent.getBroadcast(
-                    context, 4,
-                    Intent(context, WordWidgetProvider::class.java).setAction(ACTION_TOGGLE_MODE),
+                    context, id,
+                    Intent(context, WordWidgetProvider::class.java).setAction(ACTION_TOGGLE_MODE).putExtra("widget", id),
                     PendingIntent.FLAG_IMMUTABLE
                 )
             )
 
             if (mode == 0) {
-                val word = Words.today(context)
+                val word = visibleWord(context,id)
+                if (word.w != Words.today(context).w) views.setTextViewText(R.id.widgetHeading,"СЛОВА")
                 views.setViewVisibility(R.id.wordImg, View.VISIBLE)
                 views.setViewVisibility(R.id.translation, View.VISIBLE)
                 views.setViewVisibility(R.id.proverb, View.GONE)
@@ -146,8 +168,8 @@ class WordWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(
                     R.id.fav,
                     PendingIntent.getBroadcast(
-                        context, 1,
-                        Intent(context, WordWidgetProvider::class.java).setAction(ACTION_TOGGLE_FAV),
+                        context, id,
+                        Intent(context, WordWidgetProvider::class.java).setAction(ACTION_TOGGLE_FAV).putExtra("widget",id),
                         PendingIntent.FLAG_IMMUTABLE
                     )
                 )
@@ -170,11 +192,18 @@ class WordWidgetProvider : AppWidgetProvider() {
             }
 
             // тап по виджету открывает приложение на нужной вкладке
+            views.setViewVisibility(R.id.nextEntry,vis(mode == 0))
+            views.setTextColor(R.id.nextEntry,pal.main)
+            views.setOnClickPendingIntent(R.id.nextEntry, PendingIntent.getBroadcast(context,id,
+                Intent(context,WordWidgetProvider::class.java).setAction(NEXT).putExtra("widget",id),
+                PendingIntent.FLAG_IMMUTABLE))
             val open = Intent(context, MainActivity::class.java).putExtra("tab", mode)
+            if (mode == 0 && visibleWord(context,id).w != Words.today(context).w)
+                open.putExtra("choice",visibleWord(context,id).w)
             views.setOnClickPendingIntent(
                 R.id.root,
                 PendingIntent.getActivity(
-                    context, 10 + mode, open,
+                    context, id, open,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )

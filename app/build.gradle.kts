@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.slovodnya"
         minSdk = 24
         targetSdk = 34
-        versionCode = 27
-        versionName = "2.13"
+        versionCode = 28
+        versionName = "3.0"
     }
 
     signingConfigs {

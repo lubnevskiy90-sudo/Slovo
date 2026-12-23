@@ -27,7 +27,7 @@ data class Word(
 
 data class Proverb(val p: String, val m: String, val a: String)
 
-private fun dayNumber(): Long {
+internal fun dayNumber(): Long {
     val now = System.currentTimeMillis()
     return (now + TimeZone.getDefault().getOffset(now)) / 86_400_000L
 }
@@ -50,8 +50,9 @@ object Words {
                 o.optString("s", "")
             )
         }
-        cache = list
-        return list
+        val deck = list.shuffled(kotlin.random.Random(3027))
+        cache = deck
+        return deck
     }
 
     fun today(context: Context): Word {
@@ -101,7 +102,7 @@ object Proverbs {
     fun all(context: Context): List<Proverb> {
         val custom = Prefs.customProverbs(context)
         if (Prefs.onlyCustom(context) && custom.isNotEmpty()) return custom
-        return base(context) + custom
+        return (base(context) + custom).distinctBy { it.p.trim().lowercase() }
     }
 
     /**

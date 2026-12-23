@@ -20,12 +20,18 @@ import android.widget.TextView
 
 class MainActivity : Activity() {
 
+    private var chosen: Word? = null
+    private var saying: Proverb? = null
+    private val book by lazy { getSharedPreferences("collection", MODE_PRIVATE) }
     private var tab = 0   // 0 = слова, 1 = прымаўкі, 2 = настройки
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val t = intent?.getIntExtra("tab", -1) ?: -1
         if (t in 0..2) tab = t
+        intent?.getStringExtra("choice")?.let { value ->
+            if (t == 0) chosen = Words.all(this).find { it.w == value }
+        }
     }
 
     override fun onResume() {
@@ -127,7 +133,7 @@ class MainActivity : Activity() {
                 }
             bar.addView(tabButton(name, tab == i, pal) { tab = i; build() }, lp)
         }
-        root.addView(label("❖  Слова дня", 27f, pal.main, bold = true))
+        root.addView(label("❖  Слова", 30f, pal.main, bold = true))
         root.addView(label("Адкрый родную мову нанова", 14f, pal.sub), params(4))
         root.addView(bar, params(18))
 
@@ -144,9 +150,9 @@ class MainActivity : Activity() {
 
     // ---------------- Вкладка «Слова» ----------------
     private fun addWords(root: LinearLayout, pal: Palette) {
-        val today = Words.today(this)
+        val today = chosen ?: Words.today(this)
         val card = cardBox(pal)
-        card.addView(label("СЛОВА ДНЯ", 12f, pal.sub, bold = true))
+        card.addView(label(if (chosen == null) "СЛОВА ДНЯ" else "СЛОВА", 12f, pal.sub, bold = true))
         card.addView(StressWordView(this, today.title, 34f, pal.text, true), params(4))
         card.addView(label(today.t, 18f, pal.text), params(2))
         addTranslations(card, today, pal, true)
@@ -167,6 +173,17 @@ class MainActivity : Activity() {
             params(16, wrap = true)
         )
         root.addView(card, params(16))
+        remember("words", today.w)
+        controls(root, pal, "Іншае слова", {
+            chosen = Words.all(this).filter { it.w != today.w }.randomOrNull()
+        }, { shareCard(today.title, today.t) })
+        root.addView(pill("А ты ведаеш?   ·   Віктарына", pal) { quiz(this) }, params(8))
+        root.addView(pill("Гісторыя слоў", pal) {
+            val rows = history("words").mapNotNull { Words.find(this, it) }
+            pick("Гісторыя слоў", rows.map { it.w }) { chosen = rows[it]; build() }
+        }, params(8))
+        if (chosen != null) root.addView(pill("Да слова дня", pal) { chosen = null; build() }, params(6))
+
 
         val search = EditText(this).apply {
             hint = "Пошук слова…"
@@ -185,8 +202,9 @@ class MainActivity : Activity() {
                 if (q.isEmpty()) return
                 val matches = Words.all(this@MainActivity).filter { it.w.contains(q, true) || it.t.contains(q, true) }
                 results.addView(label("Знойдзена: ${matches.size}", 13f, pal.sub))
-                matches.take(30).forEach { w ->
+                matches.forEach { w ->
                     val item = cardBox(pal)
+                    item.setOnClickListener { chosen = w; build() }
                     item.addView(StressWordView(this@MainActivity, w.title, 22f, pal.text, true))
                     item.addView(label(w.t, 15f, pal.text))
                     item.addView(pill(if (Prefs.isFavorite(this@MainActivity, w.w)) "★" else "☆", pal) {
@@ -254,9 +272,9 @@ class MainActivity : Activity() {
 
     // ---------------- Вкладка «Прымаўкі» ----------------
     private fun addProverb(root: LinearLayout, pal: Palette) {
-        val pr = Proverbs.today(this)
+        val pr = saying ?: Proverbs.today(this)
         val card = cardBox(pal)
-        card.addView(label("ПРЫМАЎКА ДНЯ", 12f, pal.sub, bold = true))
+        card.addView(label(if (saying == null) "ПРЫМАЎКА ДНЯ" else "ПРЫМАЎКА", 12f, pal.sub, bold = true))
         card.addView(label(pr.p, 24f, pal.text, bold = true), params(8))
         if (pr.m.isNotEmpty()) {
             card.addView(label("ЗНАЧЭННЕ", 12f, pal.sub, bold = true), params(18))
@@ -267,6 +285,38 @@ class MainActivity : Activity() {
             card.addView(label(pr.a, 16f, pal.text, italic = true), params(2))
         }
         root.addView(card, params(16))
+        remember("phrases", pr.p)
+        val fav = book.getStringSet("stars", emptySet()).orEmpty().toMutableSet()
+        card.addView(pill(if (pr.p in fav) "★  У абраным" else "☆  У абранае", pal) {
+            if (!fav.add(pr.p)) fav.remove(pr.p)
+            book.edit().putStringSet("stars", fav).apply()
+            build()
+        }, params(10))
+        controls(root, pal, "Іншая прымаўка", {
+            saying = Proverbs.all(this).filter { it.p != pr.p }.randomOrNull()
+        }, { shareCard(pr.p, "") })
+        if (saying != null) root.addView(pill("Да прымаўкі дня", pal) { saying = null; build() }, params(6))
+        val entries = Proverbs.all(this)
+        fun select(title: String, rows: List<Proverb>) {
+            pick(title, rows.map { it.p }) { saying = rows[it]; build() }
+        }
+        root.addView(pill("Абраныя прымаўкі", pal) {
+            select("Абраныя", entries.filter { it.p in fav })
+        }, params(8))
+        root.addView(pill("Гісторыя прымавак", pal) {
+            select("Гісторыя", history("phrases").mapNotNull { p -> entries.find { it.p == p } })
+        }, params(8))
+        val field = EditText(this).apply {
+            hint = "Пошук па тэксце і значэнні"
+            setTextColor(pal.text)
+            setHintTextColor(pal.sub)
+        }
+        root.addView(field, params(12))
+        root.addView(pill("Знайсці", pal) {
+            val q = field.text.toString().trim()
+            select("Прымаўкі", entries.filter { it.p.contains(q,true) || it.m.contains(q,true) || it.a.contains(q,true) })
+        }, params(4))
+
         root.addView(
             label(
                 "Новая прымаўка штодня. У розных мясцінах фармулёўкі могуць адрознівацца.",
@@ -279,6 +329,7 @@ class MainActivity : Activity() {
     // ---------------- Настройки ----------------
     private fun addSettings(root: LinearLayout, pal: Palette) {
         addThemes(root, pal)
+        widgetStyles(root, pal)
         root.addView(label("ПАМЕР ШРЫФТУ ВІДЖЭТА", 12f, pal.sub, bold = true), params(12))
         val fonts = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         listOf("Малы", "Звычайны", "Вялікі").forEachIndexed { i, name ->
@@ -298,7 +349,7 @@ class MainActivity : Activity() {
             label(
                 "Каб дадаць: утрымлівайце палец на галоўным экране → «Віджэты» → «Слова дня».\n" +
                     "Стрэлка ↔ унізе злева пераключае слова дня і прымаўку дня.\n" +
-                    "Зорачка ўнізе справа дадае слова ў абранае.\n" +
+                    "Кнопка ↻ паказвае іншае слова да канца дня. Зорачка ўнізе справа дадае слова ў абранае.\n" +
                     "Павялічце вышыню віджэта, каб убачыць больш тэксту.\n" +
                     "Націск на віджэт адкрывае патрэбную ўкладку праграмы.",
                 14f, pal.text
@@ -355,6 +406,7 @@ class MainActivity : Activity() {
             pill("Дадаць", pal) {
                 val items = parseProverbs(input.text.toString())
                 if (items.isNotEmpty()) {
+                    saying = null
                     Prefs.addCustomProverbs(this, items)
                     WordWidgetProvider.updateAll(this)
                     build()
@@ -371,6 +423,7 @@ class MainActivity : Activity() {
                 buttonTintList = ColorStateList.valueOf(pal.main)
                 isChecked = Prefs.onlyCustom(this@MainActivity)
                 setOnCheckedChangeListener { _, on ->
+                    saying = null
                     Prefs.setOnlyCustom(this@MainActivity, on)
                     WordWidgetProvider.updateAll(this@MainActivity)
                 }
@@ -398,6 +451,7 @@ class MainActivity : Activity() {
         val remove = label("✕", 18f, pal.sub).apply {
             setPadding(dp(14), dp(8), dp(14), dp(8))
             setOnClickListener {
+                saying = null
                 Prefs.removeCustomProverb(this@MainActivity, x.p)
                 WordWidgetProvider.updateAll(this@MainActivity)
                 build()
@@ -429,5 +483,56 @@ class MainActivity : Activity() {
             build()
         }
         root.addView(group, params(4))
+    }
+
+    private fun history(key: String): List<String> {
+        val arr = org.json.JSONArray(book.getString(key, "[]") ?: "[]")
+        return List(arr.length()) { arr.getString(it) }
+    }
+    private fun remember(key: String, item: String) {
+        val items = history(key)
+        if (items.firstOrNull() != item)
+            book.edit().putString(key, org.json.JSONArray((listOf(item) + items).distinct().take(50)).toString()).apply()
+    }
+    private fun pick(title: String, items: List<String>, choose: (Int) -> Unit) {
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(title)
+        if (items.isEmpty()) dialog.setMessage("Нічога не знойдзена")
+        else dialog.setItems(items.toTypedArray()) { _, i -> choose(i) }
+        dialog.setNegativeButton("Закрыць", null).show()
+    }
+    private fun controls(root: LinearLayout, pal: Palette, name: String, next: () -> Unit, share: () -> Unit) {
+        val row = LinearLayout(this)
+        row.addView(pill(name, pal) { next(); build() }, LinearLayout.LayoutParams(0,-2,1f))
+        row.addView(pill("Падзяліцца", pal, share), LinearLayout.LayoutParams(0,-2,1f).apply { marginStart = dp(6) })
+        root.addView(row, params(10))
+    }
+    private fun widgetStyles(root: LinearLayout, pal: Palette) {
+        val names = listOf("Вышыванка", "Начная Беларусь", "Пергамент", "Мінімалізм")
+        val style = book.getInt("style",0).coerceIn(0,3)
+        root.addView(pill("Віджэт · " + names[style], pal) {
+            pick("Выгляд віджэта", names) {
+                book.edit().putInt("style",it).apply()
+                WordWidgetProvider.updateAll(this)
+                build()
+            }
+        }, params(14))
+        root.addView(label("Непразрыстасць фону", 14f, pal.sub), params(10))
+        root.addView(android.widget.SeekBar(this).apply {
+            max = 60
+            progress = book.getInt("opacity",100) - 40
+            setOnSeekBarChangeListener(object: android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onStartTrackingTouch(bar: android.widget.SeekBar) {}
+                override fun onProgressChanged(bar: android.widget.SeekBar, v: Int, user: Boolean) {}
+                override fun onStopTrackingTouch(bar: android.widget.SeekBar) {
+                    book.edit().putInt("opacity",40+bar.progress).apply()
+                    WordWidgetProvider.updateAll(this@MainActivity)
+                }
+            })
+        }, params(4))
+    }
+    private fun shareCard(title: String, body: String) {
+        pick("Фармат карткі", listOf("Квадрат · 1080 × 1080","Вертыкальны · 1080 × 1920","Гарызантальны · 1920 × 1080")) {
+            Cards.send(this, title, body, it)
+        }
     }
 }

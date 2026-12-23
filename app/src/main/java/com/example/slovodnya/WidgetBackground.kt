@@ -15,7 +15,11 @@ object WidgetBackground {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val rect = RectF(0f, 0f, width, height)
         c.clipPath(Path().apply { addRoundRect(rect, 20f, 20f, Path.Direction.CW) })
-        p.color = pal.appBg; c.drawRect(rect, p)
+        val prefs = context.getSharedPreferences("collection", 0)
+        p.color = pal.appBg
+        p.alpha = prefs.getInt("opacity",100)*255/100
+        c.drawRect(rect,p)
+        if (prefs.getInt("style",0) == 3) return bmp
         p.color = pal.main; c.drawRect(0f, 0f, 32f, height, p)
         p.color = pal.onMain
         val count = ((height - 44f) / 30f).toInt().coerceAtLeast(0) + 1
