@@ -513,14 +513,52 @@ class MainActivity : Activity() {
         root.addView(row, params(10))
     }
     private fun widgetStyles(root: LinearLayout, pal: Palette) {
-        val names = listOf("Вышыванка", "Начная Беларусь", "Пергамент", "Мінімалізм")
-        val style = book.getInt("style",0).coerceIn(0,3)
+        val names = WidgetBackground.names
+        val style = WidgetBackground.style(this)
         root.addView(pill("Віджэт · " + names[style], pal) {
-            pick("Выгляд віджэта", names) {
-                book.edit().putInt("style",it).apply()
-                WordWidgetProvider.updateAll(this)
-                build()
+            val options = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val dialog = android.app.AlertDialog.Builder(this).setTitle("Выгляд віджэта")
+                .setView(ScrollView(this).apply { addView(options) })
+                .setNegativeButton("Закрыць",null).create()
+            for (id in WidgetBackground.order) {
+                val colors = widgetPalette(this,id)
+                val image = WidgetBackground.create(this,320,140,colors,theme=id,preview=true)
+                val canvas = android.graphics.Canvas(image)
+                canvas.scale(1.5f,1.5f)
+                val ink = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = colors.sub
+                    textSize = 10f
+                    typeface = Typeface.DEFAULT_BOLD
+                }
+                canvas.drawText("СЛОВА ДНЯ",48f,26f,ink)
+                ink.textSize = 21f
+                ink.color = colors.main
+                StressText.draw(canvas,"Імша́рына",48f,61f,ink)
+                ink.textSize = 12f
+                ink.color = colors.text
+                canvas.drawText("болотистое место, поросшее мхом",48f,79f,ink)
+                ink.color = colors.main
+                canvas.drawText("↔   Прымаўкі",48f,116f,ink)
+                canvas.drawText("↻      ☆",249f,116f,ink)
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(14),dp(10),dp(14),dp(8))
+                    setBackgroundColor(pal.appBg)
+                    addView(label((if (style == id) "✓  " else "") + names[id],16f,pal.text,bold=true))
+                    addView(android.widget.ImageView(this@MainActivity).apply {
+                        setImageBitmap(image)
+                        adjustViewBounds = true
+                    }, params(6))
+                    setOnClickListener {
+                        book.edit().putInt("style",id).apply()
+                        dialog.dismiss()
+                        WordWidgetProvider.updateAll(this@MainActivity)
+                        build()
+                    }
+                }
+                options.addView(row,params(0))
             }
+            dialog.show()
         }, params(14))
         root.addView(label("Непразрыстасць фону", 14f, pal.sub), params(10))
         root.addView(android.widget.SeekBar(this).apply {

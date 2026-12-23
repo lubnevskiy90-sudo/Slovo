@@ -120,17 +120,18 @@ class WordWidgetProvider : AppWidgetProvider() {
             val density = context.resources.displayMetrics.density
             val compact = hDp < 180
             val left = 48
-            val top = if (compact) 8 else 12
-            views.setViewPadding(R.id.content, (left * density).toInt(), (top * density).toInt(), (16 * density).toInt(), (4 * density).toInt())
+            val towel = WidgetBackground.style(context) == 6
+            val top = if (towel) 11 else if (compact) 8 else 12
+            views.setViewPadding(R.id.content, (left * density).toInt(), (top * density).toInt(), (16 * density).toInt(), ((if (towel) 9 else 4) * density).toInt())
             val cal = java.util.Calendar.getInstance()
             val months = listOf("студзеня", "лютага", "сакавіка", "красавіка", "мая", "чэрвеня", "ліпеня", "жніўня", "верасня", "кастрычніка", "лістапада", "снежня")
             views.setTextViewText(R.id.widgetDate, "${cal.get(java.util.Calendar.DAY_OF_MONTH)} ${months[cal.get(java.util.Calendar.MONTH)]}")
             views.setTextColor(R.id.widgetDate, pal.sub)
             views.setViewVisibility(R.id.widgetDate, vis(wDp >= 260))
-            views.setInt(R.id.rule, "setBackgroundColor", (pal.sub and 0x00FFFFFF) or 0x33000000)
+            views.setInt(R.id.rule, "setBackgroundColor", if (towel && mode == 0 && hDp < 260) 0 else (pal.sub and 0x00FFFFFF) or 0x33000000)
             views.setTextColor(R.id.widgetHeading, pal.sub)
             views.setTextViewText(R.id.widgetHeading, if (mode == 0) "СЛОВА ДНЯ" else "ПРЫМАЎКА ДНЯ")
-            views.setImageViewBitmap(R.id.bg, WidgetBackground.create(context, wDp, hDp, pal))
+            views.setImageViewBitmap(R.id.bg, WidgetBackground.create(context, wDp, hDp, pal, quiet = mode == 1 || hDp >= 260))
 
             views.setTextViewTextSize(R.id.translation, android.util.TypedValue.COMPLEX_UNIT_SP, (if (compact) 12f else 14f) + (font - 1) * 2f)
             views.setInt(R.id.translation, "setMaxLines", if (tall) 6 else if (compact) 3 else 4)

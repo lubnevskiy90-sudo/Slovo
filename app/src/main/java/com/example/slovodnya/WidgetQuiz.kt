@@ -56,7 +56,10 @@ object WidgetQuiz {
         val question = pool(c).shuffled(Random(seed))[round]
         val items = options(c,seed,round,count)
         val views = RemoteViews(c.packageName,R.layout.widget_quiz)
-        views.setImageViewBitmap(R.id.bg, WidgetBackground.create(c,width,height,pal))
+        views.setImageViewBitmap(R.id.bg, WidgetBackground.create(c,width,height,pal,quiet=true))
+        val d = c.resources.displayMetrics.density
+        val inset = if (WidgetBackground.style(c) == 6) 10 else 5
+        views.setViewPadding(R.id.quizContent,(44*d).toInt(),(inset*d).toInt(),(8*d).toInt(),(inset*d).toInt())
         views.setImageViewBitmap(R.id.prompt,StressText.renderWord(c,question.title,pal.main,if(height<180) 17f else 23f,(width-60).coerceAtLeast(70)))
         views.setContentDescription(R.id.prompt,question.title)
         fun tap(view: Int,pos: Int) {
