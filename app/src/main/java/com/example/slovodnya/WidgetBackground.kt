@@ -20,6 +20,10 @@ object WidgetBackground {
         p.alpha = prefs.getInt("opacity",100)*255/100
         c.drawRect(rect,p)
         if (prefs.getInt("style",0) == 3) return bmp
+        if (prefs.getInt("style",0) == 0) {
+            Embroidery.band(c,height,39f,pal)
+            return bmp
+        }
         p.color = pal.main; c.drawRect(0f, 0f, 32f, height, p)
         p.color = pal.onMain
         val count = ((height - 44f) / 30f).toInt().coerceAtLeast(0) + 1

@@ -16,7 +16,7 @@ data class Word(
     val di: String = "",   // транскрипция немецкого слова (IPA)
     val er: String = "",   // чтение английского слова русскими буквами
     val dr: String = "",   // чтение немецкого слова русскими буквами
-    val s: String = ""     // слово с ударением
+    val s: String = "", val editorial: Boolean = false     // слово с ударением
 ) {
     val kindLabel: String get() = if (k.isEmpty()) "Прыклад" else k
 
@@ -47,7 +47,7 @@ object Words {
                 o.optString("en", ""), o.optString("ei", ""),
                 o.optString("de", ""), o.optString("di", ""),
                 o.optString("er", ""), o.optString("dr", ""),
-                o.optString("s", "")
+                o.optString("s", ""),o.optBoolean("editorial",false)
             )
         }
         val deck = list.shuffled(kotlin.random.Random(3027))

@@ -133,7 +133,11 @@ class MainActivity : Activity() {
                 }
             bar.addView(tabButton(name, tab == i, pal) { tab = i; build() }, lp)
         }
-        root.addView(label("❖  Слова", 30f, pal.main, bold = true))
+        root.addView(android.widget.ImageView(this).apply {
+            setImageBitmap(Embroidery.strip(pal))
+            adjustViewBounds = true
+        }, params(0))
+        root.addView(label("Слова", 30f, pal.main, bold = true))
         root.addView(label("Адкрый родную мову нанова", 14f, pal.sub), params(4))
         root.addView(bar, params(18))
 
@@ -163,6 +167,8 @@ class MainActivity : Activity() {
                 card.addView(label("— ${today.a}", 13f, pal.sub), params(2))
             }
         }
+        if (today.e.isEmpty() && today.a.isNotEmpty()) card.addView(label(today.a,12f,pal.sub),params(8))
+        if (today.editorial) card.addView(label("Націск патрабуе ўдакладнення",12f,pal.sub),params(6))
         val isFav = Prefs.isFavorite(this, today.w)
         card.addView(
             pill(if (isFav) "★  У абраным" else "☆  У абранае", pal) {
@@ -180,7 +186,7 @@ class MainActivity : Activity() {
         root.addView(pill("А ты ведаеш?   ·   Віктарына", pal) { quiz(this) }, params(8))
         root.addView(pill("Гісторыя слоў", pal) {
             val rows = history("words").mapNotNull { Words.find(this, it) }
-            pick("Гісторыя слоў", rows.map { it.w }) { chosen = rows[it]; build() }
+            pick("Гісторыя слоў", rows.map { it.title }) { chosen = rows[it]; build() }
         }, params(8))
         if (chosen != null) root.addView(pill("Да слова дня", pal) { chosen = null; build() }, params(6))
 
@@ -198,7 +204,7 @@ class MainActivity : Activity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 results.removeAllViews()
-                val q = s?.toString()?.trim().orEmpty()
+                val q = s?.toString()?.replace("́","")?.trim().orEmpty()
                 if (q.isEmpty()) return
                 val matches = Words.all(this@MainActivity).filter { it.w.contains(q, true) || it.t.contains(q, true) }
                 results.addView(label("Знойдзена: ${matches.size}", 13f, pal.sub))
@@ -348,7 +354,7 @@ class MainActivity : Activity() {
         root.addView(
             label(
                 "Каб дадаць: утрымлівайце палец на галоўным экране → «Віджэты» → «Слова дня».\n" +
-                    "Стрэлка ↔ унізе злева пераключае слова дня і прымаўку дня.\n" +
+                    "Стрэлка ↔ унізе злева пераключае рэжымы: слова, прымаўка, віктарына.\n" +
                     "Кнопка ↻ паказвае іншае слова да канца дня. Зорачка ўнізе справа дадае слова ў абранае.\n" +
                     "Павялічце вышыню віджэта, каб убачыць больш тэксту.\n" +
                     "Націск на віджэт адкрывае патрэбную ўкладку праграмы.",

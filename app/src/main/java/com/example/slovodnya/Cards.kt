@@ -56,19 +56,11 @@ object Cards {
                     val canvas = Canvas(bmp)
                     canvas.drawColor(palette.appBg)
                     val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.main; textAlign = Paint.Align.CENTER }
-                    for (y in listOf(68f,h-68f)) {
-                        for (i in -6..6) {
-                            canvas.save()
-                            canvas.translate(w/2f+i*60f,y)
-                            canvas.rotate(45f)
-                            ink.style = Paint.Style.STROKE
-                            ink.strokeWidth = 5f
-                            canvas.drawRect(-14f,-14f,14f,14f,ink)
-                            ink.style = Paint.Style.FILL
-                            canvas.drawRect(-5f,-5f,5f,5f,ink)
-                            canvas.restore()
-                        }
+                    val strip = Embroidery.strip(palette)
+                    for(y in listOf(30f,h-106f)) {
+                        canvas.drawBitmap(strip,null,RectF(60f,y,w-60f,y+76f),ink)
                     }
+                    strip.recycle()
                     ink.textSize = 32f
                     ink.letterSpacing = .13f
                     canvas.drawText(if (description.isEmpty()) "ПРЫМАЎКА" else "СЛОВА",w/2f,176f,ink)

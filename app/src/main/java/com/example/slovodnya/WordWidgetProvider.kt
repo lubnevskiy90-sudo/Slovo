@@ -37,6 +37,10 @@ class WordWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         val widget = intent.getIntExtra("widget", -1)
+        if (intent.action?.startsWith(WidgetQuiz.ACTION + ".") == true) {
+            WidgetQuiz.receive(context,intent,widget)
+            return
+        }
         when (intent.action) {
             NEXT -> {
                 if (widget < 0) return
@@ -53,7 +57,7 @@ class WordWidgetProvider : AppWidgetProvider() {
             ACTION_TOGGLE_MODE -> {
                 val id = intent.getIntExtra("widget", -1)
                 val prefs = context.getSharedPreferences("collection", 0)
-                if (id >= 0) prefs.edit().putInt("mode$id", 1 - prefs.getInt("mode$id", Prefs.widgetMode(context))).apply()
+                if (id >= 0) prefs.edit().putInt("mode$id", (1 + prefs.getInt("mode$id", Prefs.widgetMode(context))) % 3).apply()
                 updateAll(context)
             }
             DailyUpdate.ACTION_DAILY,
@@ -106,6 +110,10 @@ class WordWidgetProvider : AppWidgetProvider() {
             val hDp = (if (landscape) opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
                        else opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0))
                 .let { if (it > 0) it else 140 }
+            if (mode == 2) {
+                WidgetQuiz.render(context,manager,id,wDp,hDp,pal)
+                return
+            }
             val tall = hDp >= 210
 
             val views = RemoteViews(context.packageName, R.layout.widget_word)
@@ -128,7 +136,7 @@ class WordWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.translation, "setMaxLines", if (tall) 6 else if (compact) 3 else 4)
             views.setTextViewTextSize(R.id.proverb, android.util.TypedValue.COMPLEX_UNIT_SP, (14f + font * 2f - (Proverbs.today(context).p.length / (if (compact) 30 else 50)).coerceAtMost(4)).coerceAtLeast(12f))
             // кнопка переключения слово / прымаўка
-            views.setTextViewText(R.id.modeLabel, if (mode == 0) "Словы" else "Прымаўкі")
+            views.setTextViewText(R.id.modeLabel, if (mode == 0) "Прымаўкі" else "Віктарына")
             views.setTextColor(R.id.modeArrow, pal.main)
             views.setTextColor(R.id.modeLabel, pal.sub)
             views.setOnClickPendingIntent(
